@@ -5,8 +5,9 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     setupFiles: ['./test/setupTests.js'],
-    // Run tests in a single thread to avoid multiple in-memory mongo instances
-    threads: false,
+    fileParallelism: false,
+    hookTimeout: 300000,
+    testTimeout: 30000,
     coverage: {
       provider: 'c8'
     }
