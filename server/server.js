@@ -5,6 +5,7 @@ import { Integrations } from '@sentry/tracing';
 import { createServer } from 'http';
 import { Server as IOServer } from 'socket.io';
 import registerSockets from './sockets/index.js';
+import { isAllowedOrigin } from './config/cors.js';
 import app from './app.js';
 
 const PORT = process.env.PORT || 5000;
@@ -27,24 +28,18 @@ const startServer = async () => {
     // Connect to MongoDB before accepting requests so route queries do not buffer.
     await connectDB();
 
-    // Configure allowed origins to match app
-    const allowedOrigins = [
-      'http://localhost:5173',
-      'http://localhost:3000',
-      'https://reviwa.netlify.app',
-      process.env.CLIENT_URL,
-      // Allow all origins in development for mobile testing
-      process.env.NODE_ENV === 'development' ? '*' : null
-    ]
-      .filter(Boolean)
-      .map((url) => url.replace(/\/$/, ''));
-
     // Start server with Socket.IO
     const httpServer = createServer(app);
 
     const io = new IOServer(httpServer, {
       cors: {
-        origin: allowedOrigins,
+        origin: (origin, callback) => {
+          if (isAllowedOrigin(origin)) {
+            callback(null, true);
+          } else {
+            callback(new Error('Not allowed by CORS'));
+          }
+        },
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
         credentials: true
       }

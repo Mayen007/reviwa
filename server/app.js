@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import errorHandler from './middleware/errorHandler.js';
+import { isAllowedOrigin } from './config/cors.js';
 import * as Sentry from '@sentry/node';
 
 // Import routes
@@ -27,21 +28,10 @@ if (process.env.SENTRY_DSN) {
   }
 }
 
-// Configure CORS allowed origins (same logic as server entrypoint)
-const allowedOrigins = [
-  'http://localhost:5173',
-  'http://localhost:3000',
-  'https://reviwa.netlify.app',
-  process.env.CLIENT_URL
-]
-  .filter(Boolean)
-  .map((url) => url.replace(/\/$/, ''));
-
 app.use(
   cors({
     origin: function (origin, callback) {
-      if (!origin) return callback(null, true);
-      if (allowedOrigins.includes(origin)) {
+      if (isAllowedOrigin(origin)) {
         callback(null, true);
       } else {
         console.warn(`CORS blocked origin: ${origin}`);

@@ -58,3 +58,23 @@ describe('Auth endpoints', () => {
     expect(res.body).toHaveProperty('success', false);
   });
 });
+
+describe('CORS origins', () => {
+  it('allows Reviwa Netlify deploy-preview origins', async () => {
+    const previewOrigin = 'https://6b1bc2fb081ec5f8fdfc3615--reviwa.netlify.app';
+    const res = await request(app)
+      .get('/api/health')
+      .set('Origin', previewOrigin);
+
+    expect(res.status).toBe(200);
+    expect(res.headers['access-control-allow-origin']).toBe(previewOrigin);
+  });
+
+  it('rejects unrelated Netlify origins', async () => {
+    const res = await request(app)
+      .get('/api/health')
+      .set('Origin', 'https://example.netlify.app');
+
+    expect(res.status).toBeGreaterThanOrEqual(500);
+  });
+});
