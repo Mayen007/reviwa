@@ -44,6 +44,8 @@ const storeToken = (token, isolateTab = false) => {
 // Helper to remove token from storage
 const removeToken = () => {
   sessionStorage.removeItem("token");
+  sessionStorage.removeItem("refreshToken");
+  localStorage.removeItem("refreshToken");
   sessionStorage.removeItem("tabIsolated");
   sessionStorage.removeItem("currentRole");
 
@@ -100,7 +102,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     try {
       const response = await axios.post("/api/auth/login", { email, password });
-      const { user, token } = response.data.data;
+      const { user, token, refreshToken } = response.data.data;
 
       // Check if there's already a different role logged in another tab
       const existingLocalToken = localStorage.getItem("token");
@@ -109,6 +111,10 @@ export const AuthProvider = ({ children }) => {
       // Store token with appropriate isolation
       storeToken(token, shouldIsolate);
       sessionStorage.setItem("currentRole", user.role);
+      if (refreshToken) {
+        sessionStorage.setItem("refreshToken", refreshToken);
+        localStorage.setItem("refreshToken", refreshToken);
+      }
 
       setToken(token);
       setUser(user);
@@ -168,6 +174,7 @@ export const AuthProvider = ({ children }) => {
     login,
     register,
     logout,
+    refreshUser: fetchUser,
     isAuthenticated: !!user,
   };
 

@@ -362,10 +362,26 @@ export const testEmailTemplate = () => {
   return emailWrapper(content, 'Reviwa Test Email');
 };
 
+export const passwordResetEmail = (userName, resetToken) => {
+  const content = `
+    <h2>Password Reset Request 🔐</h2>
+    <p>Hi <strong>${userName}</strong>,</p>
+    <p>We received a request to reset your Reviwa account password.</p>
+    <div class="button-container">
+      <a href="${CLIENT_URL}/reset-password/${resetToken}" class="button">Reset Password</a>
+    </div>
+    <div class="highlight">
+      <p>This link expires in one hour. If you did not request it, you can safely ignore this email.</p>
+    </div>
+  `;
+  return emailWrapper(content, 'Reset Your Reviwa Password');
+};
+
 export default {
   welcomeEmail,
   reportStatusEmail,
   newReportAdminEmail,
   ecoPointsMilestoneEmail,
-  testEmailTemplate
+  testEmailTemplate,
+  passwordResetEmail
 };

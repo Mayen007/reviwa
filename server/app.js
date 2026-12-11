@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import errorHandler from './middleware/errorHandler.js';
 import * as Sentry from '@sentry/node';
 
@@ -11,6 +12,9 @@ import adminRoutes from './routes/admin.routes.js';
 import emailRoutes from './routes/email.routes.js';
 
 const app = express();
+
+app.disable('x-powered-by');
+app.use(helmet());
 
 // If Sentry is available (initialized in server entry), wire request handler
 // Note: Sentry is conditionally initialized in `server.js` so `Sentry.getCurrentHub()` may be no-op when DSN not set.

@@ -72,19 +72,19 @@ Reviwa is a smart waste management platform transforming urban environmental sus
 
 ### **🎯 Sprint 6: Security & Account Management (Immediate Priority)**
 
-- [ ] **Password Reset & Recovery Flow**
-  - [ ] Backend: `POST /api/auth/forgot-password` (crypto token generation + email dispatch)
-  - [ ] Backend: `POST /api/auth/reset-password/:token` (token validation & secure password update)
-  - [ ] Frontend: "Forgot Password" modal/page + "Reset Password" page
-- [ ] **User Profile Enhancement**
-  - [ ] Custom avatar image upload directly to Cloudinary
-  - [ ] Edit profile information (display name, bio, notification preferences)
-  - [ ] In-app change password tab
-  - [ ] Account deletion / GDPR data export option
-- [ ] **API Security Hardening**
-  - [ ] `express-rate-limit` on auth endpoints (`/login`, `/register`, `/forgot-password`)
-  - [ ] Helmet security headers configuration
-  - [ ] Refresh token rotation / sliding session expiration
+- [x] **Password Reset & Recovery Flow**
+  - [x] Backend: `POST /api/auth/forgot-password` (crypto token generation + email dispatch)
+  - [x] Backend: `POST /api/auth/reset-password/:token` (token validation & secure password update)
+  - [x] Frontend: "Forgot Password" modal/page + "Reset Password" page
+- [x] **User Profile Enhancement**
+  - [x] Custom avatar image upload directly to Cloudinary
+  - [x] Edit profile information (display name, bio, notification preferences)
+  - [x] In-app change password tab
+  - [x] Account deletion / GDPR data export option
+- [x] **API Security Hardening**
+  - [x] `express-rate-limit` on auth endpoints (`/login`, `/register`, `/forgot-password`)
+  - [x] Helmet security headers configuration
+  - [x] Refresh token rotation / sliding session expiration
 
 ---
 

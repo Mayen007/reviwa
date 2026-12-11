@@ -38,7 +38,38 @@ const userSchema = new mongoose.Schema({
   avatar: {
     type: String,
     default: ''
-  }
+  },
+  bio: {
+    type: String,
+    trim: true,
+    maxlength: [300, 'Bio cannot exceed 300 characters'],
+    default: ''
+  },
+  notificationPreferences: {
+    emailUpdates: {
+      type: Boolean,
+      default: true
+    },
+    reportUpdates: {
+      type: Boolean,
+      default: true
+    }
+  },
+  passwordResetToken: {
+    type: String,
+    select: false
+  },
+  passwordResetExpires: {
+    type: Date,
+    select: false
+  },
+  refreshTokens: [{
+    tokenHash: {
+      type: String,
+      select: false
+    },
+    expiresAt: Date
+  }]
 }, {
   timestamps: true
 });

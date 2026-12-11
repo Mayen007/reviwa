@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import axios from "axios";
 import { Leaf } from "lucide-react";
 import {
   UserCircleIcon,
@@ -7,7 +9,96 @@ import {
 } from "@heroicons/react/24/outline";
 
 const Profile = () => {
-  const { user } = useAuth();
+  const { user, refreshUser, logout } = useAuth();
+  const [name, setName] = useState(user?.name || "");
+  const [bio, setBio] = useState(user?.bio || "");
+  const [emailUpdates, setEmailUpdates] = useState(user?.notificationPreferences?.emailUpdates ?? true);
+  const [reportUpdates, setReportUpdates] = useState(user?.notificationPreferences?.reportUpdates ?? true);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [deletePassword, setDeletePassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const saveProfile = async (event) => {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    try {
+      await axios.patch(`/api/users/${user.id}`, {
+        name,
+        bio,
+        notificationPreferences: { emailUpdates, reportUpdates }
+      });
+      await refreshUser();
+      setMessage("Profile updated successfully");
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Unable to update profile");
+    }
+  };
+
+  const uploadAvatar = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append("avatar", file);
+    setError("");
+    setMessage("");
+    try {
+      await axios.post("/api/users/me/avatar", formData, {
+        headers: { "Content-Type": "multipart/form-data" }
+      });
+      await refreshUser();
+      setMessage("Avatar updated successfully");
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Unable to upload avatar");
+    }
+  };
+
+  const changePassword = async (event) => {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    try {
+      const response = await axios.patch("/api/users/me/password", {
+        currentPassword,
+        newPassword
+      });
+      setCurrentPassword("");
+      setNewPassword("");
+      setMessage(response.data.message);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Unable to change password");
+    }
+  };
+
+  const deleteAccount = async (event) => {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    if (!window.confirm("Delete your account permanently? This cannot be undone.")) return;
+    try {
+      await axios.delete("/api/users/me", { data: { password: deletePassword } });
+      logout();
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Unable to delete account");
+    }
+  };
+
+  const exportData = async () => {
+    try {
+      const response = await axios.get("/api/users/me/export");
+      const blob = new Blob([JSON.stringify(response.data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "reviwa-user-data.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Unable to export data");
+    }
+  };
 
   if (!user) return null;
 
@@ -24,8 +115,12 @@ const Profile = () => {
         {/* Profile Header */}
         <div className="card mb-6">
           <div className="flex items-center gap-6">
-            <div className="w-24 h-24 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center">
-              <UserCircleIcon className="w-16 h-16 text-white" />
+            <div className="w-24 h-24 overflow-hidden bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center">
+              {user.avatar ? (
+                <img src={user.avatar} alt={user.name} className="h-full w-full object-cover" />
+              ) : (
+                <UserCircleIcon className="w-16 h-16 text-white" />
+              )}
             </div>
             <div className="flex-1">
               <h2 className="text-2xl font-bold text-gray-900">{user.name}</h2>
@@ -101,6 +196,56 @@ const Profile = () => {
               <p className="text-gray-600">Platform Manager</p>
             </div>
           )}
+        </div>
+
+        {message && <div className="mb-6 rounded-lg bg-green-50 p-3 text-green-700">{message}</div>}
+        {error && <div className="mb-6 rounded-lg bg-red-50 p-3 text-red-600">{error}</div>}
+
+        <div className="grid lg:grid-cols-2 gap-6 mb-6">
+          <form onSubmit={saveProfile} className="card space-y-4">
+            <h3 className="text-xl font-bold text-gray-900">Account details</h3>
+            <label className="block text-sm font-medium text-gray-700">
+              Display name
+              <input value={name} onChange={(event) => setName(event.target.value)} className="input mt-2" maxLength={50} />
+            </label>
+            <label className="block text-sm font-medium text-gray-700">
+              Bio
+              <textarea value={bio} onChange={(event) => setBio(event.target.value)} className="input mt-2 min-h-24" maxLength={300} />
+            </label>
+            <div className="space-y-2 text-sm text-gray-700">
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={emailUpdates} onChange={(event) => setEmailUpdates(event.target.checked)} />
+                Email updates
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={reportUpdates} onChange={(event) => setReportUpdates(event.target.checked)} />
+                Report status notifications
+              </label>
+            </div>
+            <label className="block text-sm font-medium text-gray-700">
+              Avatar
+              <input type="file" accept="image/*" onChange={uploadAvatar} className="mt-2 block w-full text-sm" />
+            </label>
+            <button type="submit" className="btn btn-primary w-full">Save profile</button>
+          </form>
+
+          <form onSubmit={changePassword} className="card space-y-4">
+            <h3 className="text-xl font-bold text-gray-900">Change password</h3>
+            <input type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="input" placeholder="Current password" autoComplete="current-password" required />
+            <input type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className="input" placeholder="New password" autoComplete="new-password" minLength={6} required />
+            <button type="submit" className="btn btn-primary w-full">Update password</button>
+          </form>
+        </div>
+
+        <div className="card mb-6">
+          <h3 className="text-xl font-bold text-gray-900 mb-4">Privacy and account</h3>
+          <div className="flex flex-wrap items-end gap-3">
+            <button type="button" onClick={exportData} className="btn border border-gray-300">Export my data</button>
+            <form onSubmit={deleteAccount} className="flex flex-wrap gap-3">
+              <input type="password" value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} className="input" placeholder="Password" autoComplete="current-password" required />
+              <button type="submit" className="btn bg-red-600 text-white hover:bg-red-700">Delete account</button>
+            </form>
+          </div>
         </div>
 
         {/* Impact Summary */}

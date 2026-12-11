@@ -4,6 +4,7 @@ import {
   reportStatusEmail,
   newReportAdminEmail,
   ecoPointsMilestoneEmail,
+  passwordResetEmail,
   testEmailTemplate
 } from '../utils/emailTemplates.js';
 
@@ -42,6 +43,12 @@ const sendEmail = async (to, subject, html) => {
 export const sendWelcomeEmail = async (userEmail, userName) => {
   const subject = 'Welcome to Reviwa! 🌱';
   const html = welcomeEmail(userName);
+  return await sendEmail(userEmail, subject, html);
+};
+
+export const sendPasswordResetEmail = async (userEmail, userName, resetToken) => {
+  const subject = 'Reset Your Reviwa Password';
+  const html = passwordResetEmail(userName, resetToken);
   return await sendEmail(userEmail, subject, html);
 };
 
@@ -115,6 +122,7 @@ export default {
   sendReportStatusUpdate,
   sendNewReportNotification,
   sendEcoPointsMilestone,
+  sendPasswordResetEmail,
   getAdminEmails,
   sendTestEmail
 };

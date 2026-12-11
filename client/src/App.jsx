@@ -24,6 +24,8 @@ const Profile = lazy(() => import("./pages/Profile"));
 const Leaderboard = lazy(() => import("./pages/Leaderboard"));
 const Map = lazy(() => import("./pages/Map"));
 const Admin = lazy(() => import("./pages/Admin"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
 // Components
 import PrivateRoute from "./components/PrivateRoute";
@@ -41,8 +43,11 @@ const PageLoader = () => (
 // Layout wrapper to conditionally show Navbar
 const Layout = ({ children }) => {
   const location = useLocation();
-  const hideNavbarRoutes = ["/login", "/register"];
-  const shouldShowNavbar = !hideNavbarRoutes.includes(location.pathname);
+  const hideNavbarRoutes = ["/login", "/register", "/forgot-password"];
+  const shouldHideNavbar =
+    hideNavbarRoutes.includes(location.pathname) ||
+    location.pathname.startsWith("/reset-password");
+  const shouldShowNavbar = !shouldHideNavbar;
 
   return (
     <>
@@ -70,6 +75,22 @@ function App() {
                   <Route path="/" element={<LandingPage />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
+                  <Route
+                    path="/forgot-password"
+                    element={
+                      <Suspense fallback={<PageLoader />}>
+                        <ForgotPassword />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path="/reset-password/:token"
+                    element={
+                      <Suspense fallback={<PageLoader />}>
+                        <ResetPassword />
+                      </Suspense>
+                    }
+                  />
                   <Route path="/reports" element={<Reports />} />
                   <Route
                     path="/reports/:id"

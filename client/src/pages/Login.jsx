@@ -173,6 +173,14 @@ const Login = () => {
                   />
                 )}
               </motion.button>
+              <div className="text-center">
+                <Link
+                  to="/forgot-password"
+                  className="text-sm text-primary-600 hover:text-primary-700 font-medium"
+                >
+                  Forgot password?
+                </Link>
+              </div>
             </form>
 
             <div className="mt-6 text-center">

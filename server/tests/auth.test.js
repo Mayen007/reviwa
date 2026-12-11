@@ -38,4 +38,23 @@ describe('Auth endpoints', () => {
     expect(res.status).toBeGreaterThanOrEqual(400);
     expect(res.body).toHaveProperty('success', false);
   });
+
+  it('uses a generic response for unknown password reset emails', async () => {
+    const res = await request(app)
+      .post('/api/auth/forgot-password')
+      .send({ email: 'unknown@example.com' });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('success', true);
+    expect(res.body.message).toContain('If that email');
+  });
+
+  it('rejects invalid password reset tokens', async () => {
+    const res = await request(app)
+      .post('/api/auth/reset-password/not-a-real-token')
+      .send({ password: 'newpassword123' });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('success', false);
+  });
 });
